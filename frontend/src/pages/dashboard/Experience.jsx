@@ -9,10 +9,12 @@ import {
     FaUpload,
     FaSpinner,
     FaTimes,
+    FaFilePdf,
 } from "react-icons/fa";
 
 import experienceService from "../../services/experienceService";
 import uploadService from "../../services/uploadService";
+import { isPdfUrl } from "../../utils/file";
 import { useToast } from "../../context/ToastContext";
 
 import PageHeader from "../../components/dashboard/PageHeader";
@@ -152,7 +154,7 @@ function Experience() {
 
         const remaining = 12 - (form.activity_images?.length || 0);
         if (remaining <= 0) {
-            setFormError("Maximum 12 activity photos allowed per experience.");
+            setFormError("Maximum 12 activity files allowed per experience.");
             if (activityInputRef.current) activityInputRef.current.value = "";
             return;
         }
@@ -175,7 +177,7 @@ function Experience() {
             }));
         } catch (error) {
             console.error(error);
-            setFormError(error.response?.data?.message || "Failed to upload activity photo.");
+            setFormError(error.response?.data?.message || "Failed to upload activity file.");
         } finally {
             setUploadingActivity(false);
             if (activityInputRef.current) {
@@ -438,21 +440,34 @@ function Experience() {
                     </div>
 
                     <div>
-                        <FieldLabel>Activity Photos</FieldLabel>
+                        <FieldLabel>Activity Photos &amp; PDFs</FieldLabel>
 
                         <div className="flex flex-wrap gap-3">
                             {(form.activity_images || []).map((url, idx) => (
                                 <div key={`${url}-${idx}`} className="relative w-24 h-24">
-                                    <img
-                                        src={url}
-                                        alt={`Activity ${idx + 1}`}
-                                        className="w-24 h-24 object-cover rounded-xl border border-slate-200 bg-slate-100"
-                                    />
+                                    {isPdfUrl(url) ? (
+                                        <a
+                                            href={url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            title="View PDF"
+                                            className="w-24 h-24 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 flex flex-col items-center justify-center gap-1.5 p-2 transition"
+                                        >
+                                            <FaFilePdf className="text-xl text-red-500" />
+                                            <span className="text-[11px] font-medium text-blue-600">View PDF</span>
+                                        </a>
+                                    ) : (
+                                        <img
+                                            src={url}
+                                            alt={`Activity ${idx + 1}`}
+                                            className="w-24 h-24 object-cover rounded-xl border border-slate-200 bg-slate-100"
+                                        />
+                                    )}
 
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveActivityImage(idx)}
-                                        title="Remove activity photo"
+                                        title="Remove activity file"
                                         className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center shadow hover:bg-red-600 transition"
                                     >
                                         <FaTimes className="text-xs" />
@@ -463,7 +478,7 @@ function Experience() {
                             {(form.activity_images?.length || 0) < 12 && (
                                 <label
                                     className={`
-                                        flex flex-col items-center justify-center gap-1.5
+                                        flex flex-col items-center justify-center gap-1.5 text-center px-2
                                         w-24 h-24 rounded-xl border-2 border-dashed
                                         text-xs text-slate-400 transition
                                         ${uploadingActivity
@@ -477,14 +492,14 @@ function Experience() {
                                     ) : (
                                         <>
                                             <FaUpload className="text-base" />
-                                            Add photo
+                                            Add photo / PDF
                                         </>
                                     )}
 
                                     <input
                                         ref={activityInputRef}
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/*,application/pdf"
                                         multiple
                                         onChange={handleActivityImagesChange}
                                         disabled={uploadingActivity}
@@ -495,7 +510,7 @@ function Experience() {
                         </div>
 
                         <p className="text-xs text-slate-400 mt-2">
-                            Optional. Upload up to 12 photos of activities, events, or documentation for this role.
+                            Optional. Upload up to 12 photos or PDF documents as proof of activities for this role.
                         </p>
                     </div>
 
@@ -607,7 +622,7 @@ function Experience() {
 
                                         {Array.isArray(experience.activity_images) && experience.activity_images.length > 0 && (
                                             <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-medium">
-                                                {experience.activity_images.length} {experience.activity_images.length === 1 ? "photo" : "photos"}
+                                                {experience.activity_images.length} {experience.activity_images.length === 1 ? "attachment" : "attachments"}
                                             </span>
                                         )}
                                     </div>
